@@ -87,7 +87,10 @@ def run(model, quant, limit, split, mode, threads, output, context=4096):
         start = time.perf_counter()
         cpu = time.process_time()
         llm = Llama(model_path=str(model), n_gpu_layers=0, n_threads=threads,
-                    n_ctx=context, seed=123, verbose=False, chat_format="phi-3")
+                    n_ctx=context, seed=123, verbose=False)
+        if not llm.metadata.get("tokenizer.chat_template"):
+            llm.close()
+            raise ValueError("GGUF is missing its chat template; refusing an incorrect fallback format")
         load_wall = time.perf_counter() - start
         load_cpu = time.process_time() - cpu
         with PeakRSS() as inference_memory:
