@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import threading
 import time
 from pathlib import Path
@@ -47,7 +48,8 @@ def review_text(row):
     return (str(row.title) + "\n" + str(row.content)).strip()
 
 def parse_label(raw):
-    return {"positive": 1, "negative": 0}.get(raw.strip().lower(), -1)
+    match = re.match(r"^\s*(positive|negative)\b", raw, flags=re.IGNORECASE)
+    return {"positive": 1, "negative": 0}[match.group(1).lower()] if match else -1
 
 class PeakRSS:
     def __init__(self):
