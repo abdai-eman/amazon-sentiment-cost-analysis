@@ -1,28 +1,24 @@
-# Eman — Phi-3 CPU experiments
+# Phi-3 quantization benchmark
 
-Use the existing seed-123 samples. Do not regenerate them.
+Run from the repository root. Use the existing seed-123 ranked samples, not regenerated samples. The final benchmark uses the first 2,000 balanced test reviews; few-shot examples are the first two training pilot reviews.
 
-## Setup (Windows PowerShell)
-From the repository root, with your virtual environment activated:
-    python -m pip install -r requirements.txt
-    python -m pip install llama-cpp-python
+## Environment
 
-Use two GGUF files converted from the same Phi-3-mini-4k-instruct checkpoint: Q4_K_M and Q8_0. Place them in models/. Record their source and exact filenames. Model weights are not committed.
+Install pandas, psutil, scikit-learn, huggingface_hub and matplotlib. CPU build: `CMAKE_ARGS="-DGGML_NATIVE=OFF" pip install --no-cache-dir --no-binary=llama-cpp-python llama-cpp-python==0.3.38`. For Colab Tesla T4 CUDA build: `CMAKE_ARGS="-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75" pip install --no-cache-dir llama-cpp-python==0.3.38`. Verify GPU offload with `python -c "import llama_cpp; print(llama_cpp.llama_supports_gpu_offload())"`.
 
-## Pilot (training data only)
-    python src/quantization.py --q4 models/phi3-q4.gguf --q8 models/phi3-q8.gguf --sizes 20 --threads 4
+Download Phi-3-mini-4k-instruct-Q4_K_M.gguf and Phi-3-mini-4k-instruct-Q8_0.gguf from bartowski/Phi-3-mini-4k-instruct-GGUF into models/. Do not commit weights.
 
-Replace filenames with actual downloaded filenames. Agree on thread count, prompt and final sample size with the team before test evaluation.
+## Commands
 
-## Final comparison
-Example, if the pilot supports 1000 reviews:
-    python src/quantization.py --q4 models/phi3-q4.gguf --q8 models/phi3-q8.gguf --sizes 100 500 1000 --threads 4 --split test
+```sh
+python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode zero --device cpu
+python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode zero --device gpu
+python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode few --device gpu
+python src/eman_plot_results.py
+```
 
-## Few-shot comparison
-    python src/quantization.py --q4 models/phi3-q4.gguf --q8 models/phi3-q8.gguf --sizes 100 --threads 4 --split test --mode few
+Use --sizes 20 --split pilot for a zero-shot smoke test. CPU is the default; GPU outputs are separated under results/eman/gpu. The new device interface has not yet been runtime-tested; historical GPU results used the same inference code with n_gpu_layers=-1 set locally.
 
-Few-shot examples come from the training pilot. Compare the same 100 test reviews with zero-shot. Do not select prompts based on test scores.
+For separate GPU memory profiling, run `nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu,power.draw --format=csv -lms 100 > gpu_monitor.csv` in another terminal during a 50-review GPU run, then stop monitoring. This measures device-wide memory, not process RSS.
 
-Results appear in results/eman/. CSV files contain predictions and per-review timing. JSON files contain aggregate metrics. Invalid responses use prediction -1 and count as wrong. RSS is sampled process memory, not system-wide memory. CPU seconds sum CPU usage across threads, while wall seconds measure elapsed time. Model loading is measured separately. The 400k estimate is extrapolated from measured throughput.
-
-The scripts are not yet tested with real model weights. If installation, chat template or model loading fails, resolve that before collecting final results. Record hardware and software versions and coordinate a common machine with the team.
+Invalid predictions (-1) count as incorrect; macro F1 averages the two target labels. Timing excludes model loading; CPU seconds sum across threads. RSS is sampled host process memory. Full-dataset runtime is extrapolated, not measured. See benchmark_summary.csv for completed runs.
