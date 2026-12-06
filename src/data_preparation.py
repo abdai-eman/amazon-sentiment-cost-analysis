@@ -1,4 +1,35 @@
-"""cleans Amazon Polarity dataset with Dask and locks the shared test sample."""
+"""
+data_preparation.py - Clean Amazon Polarity with Dask and lock the shared test sample.
+
+Pipeline
+--------
+1. Read raw Parquet splits lazily with Dask (data/raw/{train,test}.parquet).
+2. Assign stable review IDs from the ORIGINAL row position, before any
+   filtering: train_0000000 ... train_3599999, test_000000 ... test_399999.
+3. Clean text: Unicode NFC normalisation, collapse all whitespace (newlines,
+   tabs, repeated spaces) to one space, strip. Case and punctuation are kept,
+   because LLM prompts need the original text; each model applies its own
+   further preprocessing (e.g. TF-IDF lower-casing).
+4. Duplicate removal (within each split), on normalised review content
+   (lower-cased, whitespace-collapsed):
+   - groups whose copies carry different labels are dropped entirely
+     (ambiguous ground truth);
+   - otherwise the copy with the lowest original row index is kept
+     (deterministic, independent of Dask partitioning).
+5. Leakage prevention: train rows whose normalised content also occurs in the
+   cleaned test split are removed from TRAIN, so the test split stays intact
+   as the evaluation reference.
+6. Write cleaned splits to data/processed/{train,test}/ (Parquet, PyArrow).
+7. Shared test sample (seed 123): a stratified, ranked list of the cleaned
+   test reviews. Any prefix of even length is label-balanced, and smaller
+   samples are subsets of larger ones, so the final size (2,000-5,000) can
+   be chosen after the CPU pilot without changing which reviews are used.
+8. Pilot sample (seed 123) drawn from cleaned TRAIN, for prompt testing and
+   speed pilots, so the test sample is never used for tuning.
+
+Usage (project root, .venv active):
+    python src/data_preparation.py
+"""
 import hashlib
 import json
 import platform
@@ -17,12 +48,14 @@ RAW_DIR = Path("data/raw")
 OUT_DIR = Path("data/processed")
 SAMPLE_DIR = Path("data/samples")
 LOG_DIR = Path("logs")
-"""agreed size ceiling: 5000"""
-RANKED_SIZE = 5_000
-PILOT_SIZE = 200
+RANKED_SIZE = 5_000      # upper end of the agreed 2,000-5,000 range
+PILOT_SIZE = 200         # reviews for prompt/speed pilots (from train)
 ID_WIDTH = {"train": 7, "test": 6}
 
 
+# --------------------------------------------------------------------------
+# Partition-level helpers (run on pandas DataFrames inside Dask)
+# --------------------------------------------------------------------------
 def clean_text(s: pd.Series) -> pd.Series:
     return (s.fillna("").astype(str)
              .str.normalize("NFC")
@@ -58,7 +91,8 @@ META = pd.DataFrame({
 
 
 def load_clean(split: str) -> dd.DataFrame:
-    raw = dd.read_parquet(RAW_DIR / f"{split}.parquet")
+    raw = dd.read_parquet(RAW_DIR / f"{split}.parquet", split_row_groups=True)  # 1 partition per row group
+    # Partition lengths -> global offsets, so IDs follow the original row order.
     lengths = raw.map_partitions(len).compute().tolist()
     offsets = np.concatenate([[0], np.cumsum(lengths)[:-1]]).tolist()
     parts = [dask.delayed(clean_partition)(raw.get_partition(i), split, off)
@@ -126,6 +160,7 @@ def main():
     print("Environment:", env)
     stats = {"environment": env}
 
+    # --- Clean and deduplicate test first (needed for leakage filter) ---
     print("\n[1/5] Cleaning + deduplicating TEST ...")
     test, s = deduplicate(load_clean("test"))
     stats["test"] = s

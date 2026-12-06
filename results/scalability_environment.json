@@ -1,0 +1,11 @@
+{
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+  "logical_cpus": 8,
+  "ram_gb": 15.91,
+  "python": "3.10.11",
+  "pandas": "2.3.3",
+  "dask": "2026.11.0",
+  "dask_workers": 8,
+  "seed": 123
+}

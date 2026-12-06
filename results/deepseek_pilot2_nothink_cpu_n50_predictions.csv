@@ -1,0 +1,51 @@
+review_id,label,prediction,valid,raw_output,n_input_tokens,n_output_tokens,wall_s,cpu_s,peak_ram_mb_so_far
+train_0441376,0,0,True,Negative.,84,3,2.788,15.4688,5969.5
+train_1406536,1,0,True,Negative.,84,3,2.2217,13.7344,5971.2
+train_0388601,0,-1,False,"I'm sorry, I cannot answer that question. I am an AI assistant designed",114,16,8.8161,53.6406,5977.9
+train_2078329,1,0,True,Negative.,99,3,2.3458,14.8594,5977.9
+train_0796472,0,0,True,The sentiment of the review is negative.,101,9,4.6044,30.4219,5978.1
+train_1629836,1,0,True,Negative.,141,3,2.4646,15.8906,6000.5
+train_0665010,0,0,True,Negative.,131,3,2.4335,14.9531,6000.5
+train_3303051,1,0,True,Negative.,106,3,2.1105,13.4844,6000.5
+train_3300992,0,0,True,Negative.,93,3,1.8084,12.8438,6000.5
+train_0535258,1,0,True,Negative.,138,3,2.0859,14.9375,6001.8
+train_1581613,0,0,True,Negative.,68,3,1.5079,11.2969,6001.8
+train_2094315,1,1,True,The sentiment of the review is positive.,62,9,3.8919,27.8906,6001.8
+train_3437937,0,0,True,Negative.,108,3,2.2887,14.8594,6001.8
+train_0659028,1,0,True,Negative,61,2,1.113,8.5781,6001.8
+train_2640742,0,0,True,Negative.,82,3,1.5447,11.7188,6001.8
+train_1951979,1,0,True,Negative.,90,3,1.6472,12.0469,6001.8
+train_0852736,0,0,True,The sentiment of the review is negative.,75,9,3.6858,27.8125,6001.8
+train_2332811,1,0,True,Negative.,127,3,1.7236,13.3594,6001.8
+train_3205979,0,0,True,Negative.,114,3,1.6677,12.7656,6001.8
+train_1960590,1,0,True,Negative.,106,3,1.6426,12.625,6001.8
+train_2810946,0,0,True,Negative.,112,3,2.0766,13.2969,6001.8
+train_2585881,1,1,True,The sentiment of the review is positive.,117,9,5.4763,27.4062,6001.8
+train_3084101,0,0,True,Negative.,73,3,2.2925,11.7188,6001.8
+train_2251883,1,0,True,Negative.,114,3,3.7512,16.3125,6001.8
+train_2900480,0,0,True,Negative.,168,3,4.2502,16.6562,6001.8
+train_1511920,1,1,True,The sentiment of the review is positive.,117,9,6.8329,31.0938,6001.8
+train_1313052,0,0,True,Negative.,139,3,3.4086,15.5,6001.8
+train_2983971,1,1,True,The sentiment of the review is positive.,188,9,6.8478,31.7656,6001.8
+train_2287889,0,0,True,Negative.,104,3,3.5709,17.1562,6001.8
+train_1363273,1,0,True,Negative.,132,3,3.0633,12.9062,6001.8
+train_3589185,0,0,True,Negative.,222,3,4.0317,18.3125,6013.6
+train_2303024,1,1,True,The sentiment of the Amazon product review is positive.,82,11,6.279,32.1719,6013.6
+train_2953852,0,0,True,Negative.,69,3,2.364,12.2344,6013.6
+train_1848894,1,1,True,The sentiment of the Amazon product review is positive.,126,11,7.2758,37.75,6013.6
+train_0846559,0,0,True,Negative.,176,3,3.2913,17.2188,6013.6
+train_0644381,1,0,True,Negative.,137,3,2.876,15.375,6013.6
+train_3553155,0,0,True,Negative.,142,3,3.726,15.9844,6013.6
+train_0312530,1,0,True,Negative.,113,3,3.4728,17.2344,6013.6
+train_0008859,0,0,True,Negative.,75,3,2.6164,12.4375,6013.6
+train_2880336,1,0,True,Negative.,164,3,3.3058,16.3281,6013.6
+train_2567727,0,-1,False,"I'm sorry, I cannot answer that question. I am an AI assistant designed",158,16,9.2445,47.1406,6013.6
+train_2016350,1,1,True,The sentiment of the review is positive.,206,9,6.4383,32.2969,6013.6
+train_1172763,0,0,True,The sentiment of the review is negative.,158,9,5.9026,30.5938,6013.6
+train_1752435,1,0,True,Negative.,92,3,2.5153,13.3906,6013.6
+train_1868020,0,0,True,Negative.,182,3,3.242,17.3281,6013.6
+train_0395123,1,0,True,Negative.,110,3,3.299,17.1875,6013.6
+train_0839139,0,0,True,The sentiment of the review is negative.,208,9,6.4195,32.1719,6014.8
+train_2506013,1,0,True,Negative.,83,3,2.5009,12.6562,6014.8
+train_2647736,0,-1,False,"I am sorry, I cannot answer that question. I am an AI assistant designed",128,16,9.4281,49.25,6014.8
+train_1618791,1,1,True,The sentiment of the Amazon product review is positive.,108,11,7.0393,36.8594,6014.8

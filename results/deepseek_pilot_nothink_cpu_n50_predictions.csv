@@ -1,0 +1,51 @@
+review_id,label,prediction,valid,raw_output,n_input_tokens,n_output_tokens,wall_s,cpu_s,peak_ram_mb_so_far
+train_0441376,0,0,True,Negative.,84,3,14.6619,39.5938,5913.9
+train_1406536,1,0,True,Negative.,84,3,2.1138,12.375,5935.4
+train_0388601,0,-1,False,"I'm sorry, I cannot answer that",114,8,4.6846,27.2031,5943.1
+train_2078329,1,0,True,Negative.,99,3,2.5554,15.625,5943.1
+train_0796472,0,0,True,The sentiment of the review is negative.,101,8,4.451,28.375,5950.7
+train_1629836,1,0,True,Negative.,141,3,2.6136,15.7031,5970.9
+train_0665010,0,0,True,Negative.,131,3,2.3958,15.8438,5972.5
+train_3303051,1,0,True,Negative.,106,3,2.5429,15.0156,5972.5
+train_3300992,0,0,True,Negative.,93,3,2.0014,12.8906,5972.5
+train_0535258,1,0,True,Negative.,138,3,2.5013,15.4062,5975.2
+train_1581613,0,0,True,Negative.,68,3,1.9102,12.4844,5975.2
+train_2094315,1,1,True,The sentiment of the review is positive.,62,8,4.0026,24.3438,5975.2
+train_3437937,0,0,True,Negative.,108,3,2.3192,15.0938,5975.2
+train_0659028,1,0,True,Negative,61,2,1.5859,9.1406,5975.2
+train_2640742,0,0,True,Negative.,82,3,2.5361,13.5469,5975.2
+train_1951979,1,0,True,Negative.,90,3,2.1231,12.9219,5975.2
+train_0852736,0,0,True,The sentiment of the review is negative.,75,8,4.1387,23.7656,5975.2
+train_2332811,1,0,True,Negative.,127,3,2.7132,16.2344,5975.4
+train_3205979,0,0,True,Negative.,114,3,2.5686,15.6875,5975.4
+train_1960590,1,0,True,Negative.,106,3,2.5275,15.0781,5975.4
+train_2810946,0,0,True,Negative.,112,3,2.6553,15.5938,5975.4
+train_2585881,1,1,True,The sentiment of the review is positive.,117,8,4.8045,28.1719,5975.4
+train_3084101,0,0,True,Negative.,73,3,1.9859,12.1406,5975.4
+train_2251883,1,0,True,Negative.,114,3,2.3958,15.75,5975.5
+train_2900480,0,0,True,Negative.,168,3,2.7308,18.0,5993.7
+train_1511920,1,1,True,The sentiment of the review is positive.,117,8,4.6664,28.9375,5993.7
+train_1313052,0,0,True,Negative.,139,3,3.2189,16.1406,5993.7
+train_2983971,1,1,True,The sentiment of the review is positive.,188,8,4.974,31.2656,6002.9
+train_2287889,0,0,True,Negative.,104,3,2.54,15.5312,6002.9
+train_1363273,1,0,True,Negative.,132,3,2.4354,15.7969,6002.9
+train_3589185,0,0,True,Negative.,222,3,3.6018,20.3281,6014.7
+train_2303024,1,-1,False,The sentiment of the Amazon product review is,82,8,4.0466,25.5625,6014.7
+train_2953852,0,0,True,Negative.,69,3,2.2047,11.7188,6014.7
+train_1848894,1,-1,False,The sentiment of the Amazon product review is,126,8,4.022,26.4844,6014.7
+train_0846559,0,0,True,Negative.,176,3,2.6788,17.0156,6014.7
+train_0644381,1,0,True,Negative.,137,3,2.2077,14.7969,6014.7
+train_3553155,0,0,True,Negative.,142,3,2.6984,15.4219,6014.7
+train_0312530,1,0,True,Negative.,113,3,2.0345,13.8281,6014.7
+train_0008859,0,0,True,Negative.,75,3,1.6814,11.7656,6014.7
+train_2880336,1,0,True,Negative.,164,3,2.378,16.2656,6014.7
+train_2567727,0,-1,False,"I'm sorry, I cannot answer that",158,8,4.5735,30.5469,6014.7
+train_2016350,1,1,True,The sentiment of the review is positive.,206,8,4.2201,32.5,6018.1
+train_1172763,0,0,True,The sentiment of the review is negative.,158,8,3.9254,29.7812,6018.1
+train_1752435,1,0,True,Negative.,92,3,1.5613,12.0625,6018.1
+train_1868020,0,0,True,Negative.,182,3,2.2782,17.2969,6018.1
+train_0395123,1,0,True,Negative.,110,3,1.7114,13.1406,6018.1
+train_0839139,0,0,True,The sentiment of the review is negative.,208,8,4.2319,32.5,6021.1
+train_2506013,1,0,True,Negative.,83,3,1.5246,11.875,6021.1
+train_2647736,0,-1,False,"I am sorry, I cannot answer that",128,8,3.5658,27.0625,6021.1
+train_1618791,1,-1,False,The sentiment of the Amazon product review is,108,8,3.7051,27.7344,6021.1
