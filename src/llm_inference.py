@@ -1,8 +1,9 @@
-"""Shared CPU-only Phi-3 inference and resource measurement."""
+"""Shared CPU/GPU Phi-3 inference and resource measurement."""
 import hashlib
 import json
 import os
 import platform
+import subprocess
 import re
 import threading
 import time
@@ -73,7 +74,15 @@ class PeakRSS:
         self.stop.set()
         self.thread.join()
 
-def run(model, quant, limit, split, mode, threads, output, context=4096):
+def run(model, quant, limit, split, mode, threads, output, context=4096, device="cpu"):
+    from llama_cpp import llama_supports_gpu_offload
+    if device not in ("cpu", "gpu"):
+        raise ValueError("Invalid device")
+    if device == "gpu" and not llama_supports_gpu_offload():
+        raise RuntimeError("GPU-enabled llama-cpp-python required")
+    gpu_info = None
+    if device == "gpu":
+        gpu_info = subprocess.check_output(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"], text=True).strip()
     from llama_cpp import Llama
     df = load_reviews(split, limit)
     if mode == "few" and split != "test":
@@ -88,7 +97,7 @@ def run(model, quant, limit, split, mode, threads, output, context=4096):
     with PeakRSS() as memory:
         start = time.perf_counter()
         cpu = time.process_time()
-        llm = Llama(model_path=str(model), n_gpu_layers=0, n_threads=threads,
+        llm = Llama(model_path=str(model), n_gpu_layers=-1 if device == "gpu" else 0, n_threads=threads,
                     n_ctx=context, seed=123, verbose=False)
         if not llm.metadata.get("tokenizer.chat_template"):
             llm.close()
@@ -119,6 +128,7 @@ def run(model, quant, limit, split, mode, threads, output, context=4096):
     metrics = dict(model="Phi-3-mini-4k-instruct", quantization=quant, model_file=model.name,
                    model_bytes=model.stat().st_size, split=split, prompt_mode=mode, n=len(df),
                    seed=123, threads=threads, context=context, max_tokens=8,
+                   device=device, gpu_info=gpu_info,
                    accuracy=float(accuracy_score(pred.label, pred.prediction)),
                    precision_macro=float(p), recall_macro=float(r), f1_macro=float(f),
                    invalid_count=int((pred.prediction == -1).sum()),
