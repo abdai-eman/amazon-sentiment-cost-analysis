@@ -1,0 +1,16 @@
+
+numpy
+pandas
+dask[dataframe]
+pyarrow
+scikit-learn
+psutil
+matplotlib
+seaborn
+tqdm
+transformers
+accelerate
+safetensors
+sentencepiece
+datasets
+huggingface_hub

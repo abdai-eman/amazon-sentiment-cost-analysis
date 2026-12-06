@@ -1,0 +1,98 @@
+pandas 2.3.3
+
+============================================================
+SPLIT: train  (data\raw\train.parquet)
+============================================================
+File size: 993.8 MB
+Row groups: 17
+Schema:
+label: int64
+title: string
+content: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"label": {"names": ["negative", "pos' + 132
+
+Rows: 3,600,000
+Columns: ['label', 'title', 'content']
+
+Label counts (0 = negative, 1 = positive):
+label
+0    1800000
+1    1800000
+
+Null values per column:
+label      0
+title      0
+content    0
+Empty/whitespace-only title: 48
+Empty/whitespace-only content: 0
+
+Content length (characters):
+count    3600000.0
+mean         405.1
+std          234.3
+min            4.0
+50%          356.0
+90%          768.0
+99%          957.0
+max         1010.0
+
+Duplicates (rows beyond the first occurrence):
+  Exact (title + content + label): 0
+  Exact (title + content):         0
+  Exact (content only):            5,217
+  Title+content groups with conflicting labels: 0
+  Normalised content duplicates:   5,249
+
+============================================================
+SPLIT: test  (data\raw\test.parquet)
+============================================================
+File size: 113.5 MB
+Row groups: 2
+Schema:
+label: int64
+title: string
+content: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"label": {"names": ["negative", "pos' + 132
+
+Rows: 400,000
+Columns: ['label', 'title', 'content']
+
+Label counts (0 = negative, 1 = positive):
+label
+0    200000
+1    200000
+
+Null values per column:
+label      0
+title      0
+content    0
+Empty/whitespace-only title: 4
+Empty/whitespace-only content: 0
+
+Content length (characters):
+count    400000.0
+mean        404.9
+std         234.1
+min          15.0
+50%         356.0
+90%         767.0
+99%         957.0
+max        1009.0
+
+Duplicates (rows beyond the first occurrence):
+  Exact (title + content + label): 0
+  Exact (title + content):         0
+  Exact (content only):            83
+  Title+content groups with conflicting labels: 0
+  Normalised content duplicates:   85
+
+============================================================
+CROSS-SPLIT LEAKAGE CHECK (train vs test)
+============================================================
+Distinct test title+content also in train:        0
+Distinct test normalised content also in train:  979
+
+Total inspection time: 152.4 s
+Log written to logs\inspect_raw.txt
