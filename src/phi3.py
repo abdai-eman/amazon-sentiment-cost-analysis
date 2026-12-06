@@ -1,4 +1,4 @@
-"""Run one Phi-3 CPU benchmark from the repository root."""
+"""Run one Phi-3 CPU/GPU benchmark from the repository root."""
 import argparse
 from llm_inference import run
 
@@ -11,10 +11,11 @@ def main():
     p.add_argument("--mode", choices=["zero", "few"], default="zero")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--output", required=True)
+    p.add_argument("--device", choices=["cpu", "gpu"], default="cpu")
     a = p.parse_args()
     if a.threads < 1:
         p.error("Threads must be positive")
-    run(a.model, a.quant, a.limit, a.split, a.mode, a.threads, a.output)
+    run(a.model, a.quant, a.limit, a.split, a.mode, a.threads, a.output, device=a.device)
 
 if __name__ == "__main__":
     main()
