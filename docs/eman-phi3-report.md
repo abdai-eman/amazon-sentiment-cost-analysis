@@ -24,3 +24,6 @@ Extrapolating measured throughput to 400,000 reviews yields CPU Q4 zero 584.66 h
 
 ## Conclusion and limitations
 GPU Q4 zero-shot is a strong efficiency compromise among completed runs. Q8 zero-shot offers slightly better GPU classification metrics. Few-shot is faster in these measurements but less accurate and produces more invalid responses. CPU Q8 is still running; no result is imputed. The new device CLI requires a smoke test. Raw prediction archives and final figures remain to be published. Comparison with logistic regression and DeepSeek belongs in the shared group analysis.
+
+## Cross-model prompt alignment — pending verification
+The original Phi-3 system instruction was: `Classify the sentiment of the Amazon product review. Reply with exactly one word: positive or negative.` The review title and content were joined by a newline. Few-shot used the first two ranked training examples. DeepSeek prompt equivalence has not been established: Antony's committed src/deepseek.py was empty at inspection. Do not describe the cross-model comparison as prompt-controlled until the actual DeepSeek prompt, examples and parsing rules are confirmed. Preserve historical results; any harmonized reruns must be recorded separately.
