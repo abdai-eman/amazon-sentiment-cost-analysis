@@ -1,12 +1,12 @@
 # Phi-3 Mini quantization: final aligned results (7 December 2026)
 
-**Scope.** This report documents Eman's Phi-3 Mini contribution to the group study of accuracy and inference cost for Amazon review sentiment classification. It does **not** substitute for the group's separate TF-IDF/logistic-regression baseline or combined report. Results here were obtained from the uploaded `eman_final_aligned_results.zip`, recalculated against its complete 2,000-row Q4 and Q8 CSV files, and published on this branch. Antony's DeepSeek data are taken from the team's `main` branch at commit [6404d90](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/commit/6404d90d8c1b5a34eba8bd87cdb49b6d640a99d1).
+**Scope.** This report documents only Eman's Phi-3 Mini experiments: quantization, inference performance, prompting, resource use and error analysis. Group-wide model comparisons are outside this individual branch.
 
 ## Research question and setup
 
 Does 4-bit Phi-3 Mini maintain sentiment classification quality comparable to 8-bit while reducing model footprint and compute costs? Both Phi-3 Mini 4k-instruct GGUF configurations (Q4_K_M and Q8_0) were evaluated in zero-shot mode on the **same first 2,000 ranked Amazon reviews**, balanced 1,000 positive and 1,000 negative. The locked test manifest was created with seed 123; ordered review IDs SHA-256: `116f2f537e39c9288575b8def25c16263d52a4ed87a5f8aa82463e667422bf16`. No test examples were used as few-shot demonstrations.
 
-The aligned prompt reproduces Antony's exact user text from [DeepSeek implementation commit 416cdea](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/blob/416cdeaeed5d6ac0e84bbf9e502a7424469e4415/src/deepseek.py):
+The aligned prompt follows the shared evaluation instruction from [reference commit 416cdea](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/blob/416cdeaeed5d6ac0e84bbf9e502a7424469e4415/src/deepseek.py):
 
 ```text
 Classify the sentiment of the following Amazon product review as positive or negative.
@@ -17,7 +17,7 @@ Review: {content}
 Answer with exactly one word: positive or negative.
 ```
 
-Sampling is greedy (`temperature=0`), context 4096, seed 123, 16 maximum output tokens; the first occurrence of “positive” or “negative” after any closing `</think>` is parsed, otherwise output is invalid. The metrics convention matches Antony: an invalid label counts as incorrect via replacement with the opposite ground-truth class before computing binary and macro F1. The source code is [`src/phi3_aligned.py`](../src/phi3_aligned.py). The two models' **chat templates still differ**; the experiments do not share identical tokenized inputs.
+Sampling is greedy (`temperature=0`), context 4096, seed 123, 16 maximum output tokens; the first occurrence of “positive” or “negative” after any closing `</think>` is parsed, otherwise output is invalid. For consistency with the shared evaluation protocol, an invalid label counts as incorrect via replacement with the opposite ground-truth class before computing binary and macro F1. The source code is [`src/phi3_aligned.py`](../src/phi3_aligned.py). The embedded Phi-3 chat template is used.
 
 **Hardware/software:** Kaggle Python 3.13.16, CUDA 13.0, `llama-cpp-python==0.3.37`, Tesla T4 15 GiB per device. The Q4 and Q8 jobs ran **simultaneously** on different T4 devices, each with `CUDA_VISIBLE_DEVICES` restricted to one GPU and `threads=4`. Concurrent execution can affect resource contention; this is a measured, not perfectly isolated, comparison. Loading and a warm-up call are excluded from summed per-review inference time. Peak host RSS comes from process sampling, **not device VRAM**.
 
@@ -56,24 +56,25 @@ The paired correctness table is: **1,897 both correct**, **7 Q4-only correct**, 
 
 [Classification accuracy and F1](../figures/eman/aligned_quality.svg) · [Inference elapsed time](../figures/eman/aligned_runtime.svg) · [Host-memory comparison](../figures/eman/aligned_memory.svg) · [Errors](../figures/eman/aligned_errors.svg).
 
-## DeepSeek cross-model reference
-
-Tony published final 2,000-review results on `main` in [DeepSeek summary](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/blob/main/results/deepseek_summary.csv) and [error analysis](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/blob/main/results/deepseek_error_analysis.txt):
-
-| Model/configuration | Accuracy | Binary F1 | Macro F1 | Sum of inference |
-|---|---:|---:|---:|---:|
-| Phi-3 Q4 (T4, zero-shot) | **95.20%** | **95.06%** | **95.20%** | 221.09 s |
-| Phi-3 Q8 (T4, zero-shot) | 95.10% | 94.94% | 95.09% | 227.54 s |
-| DeepSeek R1 Distill Qwen 1.5B (CPU, no-thinking) | 61.75% | 42.44% | 56.90% | 5,188.35 s |
-| DeepSeek R1 Distill Qwen 1.5B (RTX 3060 Ti, thinking) | 85.15% | 83.56% | 85.01% | 26,839.33 s |
-
-**Interpretation caution:** DeepSeek's thinking mode permits 1,024 generated tokens; zero-shot Phi-3 and DeepSeek no-thinking permit 16. DeepSeek CPU uses full precision; its GPU run uses FP16. Phi-3 uses GGUF quantization with llama.cpp, and the GPUs and CPU systems differ. The exact user prompt was aligned for **Phi-3 vs DeepSeek no-thinking**, not for reasoning-token budgets or implementation/hardware. Therefore the table is a **configuration-level comparison**, not a controlled benchmark proving the models' inherent speed difference. DeepSeek's two modes also differ from each other.
-
 ## Cost, scaling and limitations
 
 A simple linear throughput extrapolation to **400,000** reviews predicts 12.28 h (Q4) or 12.64 h (Q8) on the measured T4 setup; this is **not a measured 400k run** and omits repeated loads, queueing, variance in length, cloud overhead, data transfer and any GPU availability interruptions. At an **illustrative, not observed** charge of $0.50 per GPU-hour, the inference-only estimated charges would be approximately **$6.14** (Q4) and **$6.32** (Q8). Kaggle/Colab usage is not assigned an actual dollar cost. Device-wide instantaneous VRAM snapshots during the runs were about 4,219 MiB (Q4) and 5,761 MiB (Q8); these are **not verified run peaks** and do not replace process RSS.
 
-A prior historical, non-aligned experiment using a different prompt and `max_tokens=8` produced CPU Q4 accuracy 94.45% and a 10,523.86 s inference runtime on Codespaces; older GPU zero/few-shot results are in [legacy summary](../results/eman/benchmark_summary.csv). **Do not pool those with this aligned experiment.** Full CPU Q8 was interrupted and has no final measurements. A CPU-vs-GPU speedup computed from those different systems and prompts would be confounded. The required shared logistic-regression cost-performance comparison is **pending the teammate's baseline**.
+A prior historical, non-aligned experiment using a different prompt and `max_tokens=8` produced CPU Q4 accuracy 94.45% and a 10,523.86 s inference runtime on Codespaces; older GPU zero/few-shot results are in [legacy summary](../results/eman/benchmark_summary.csv). **Do not pool those with this aligned experiment.** Full CPU Q8 was interrupted and has no final measurements. A CPU-vs-GPU speedup computed from those different systems and prompts would be confounded. 
+
+## Historical Phi-3 experiments (separate protocol)
+
+These completed 2,000-review runs used the earlier eight-token prompt and legacy scoring. They are reported separately from the aligned 16-token results above.
+
+| Configuration | Accuracy | Legacy macro F1 | Invalid | Inference seconds |
+|---|---:|---:|---:|---:|
+| CPU Q4 zero-shot | 94.45% | 95.01% | 24 | 10,523.86 |
+| GPU Q4 zero-shot | 94.05% | 94.92% | 37 | 285.09 |
+| GPU Q8 zero-shot | 94.30% | 95.32% | 43 | 459.73 |
+| GPU Q4 few-shot | 92.05% | 94.31% | 96 | 209.57 |
+| GPU Q8 few-shot | 91.05% | 93.82% | 119 | 231.51 |
+
+In the historical GPU experiments, few-shot prompting reduced accuracy and increased invalid outputs for both quantizations, despite lower measured inference times. The historical CPU Q4 and GPU Q4 zero-shot runs show a 36.91x observed system-level speedup, not an isolated accelerator effect. CPU Q8 did not finish. [Historical accuracy](../figures/eman/legacy_quality.svg) · [Historical runtime](../figures/eman/legacy_runtime.svg) · [Historical invalid outputs](../figures/eman/legacy_invalid.svg).
 
 ## Reproducibility and provenance
 

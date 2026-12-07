@@ -1,10 +1,10 @@
 # Phi-3: aligned final benchmark (December 7, 2026)
 
-This is the **completed GPU zero-shot** protocol. The older commands in `src/quantization.py` remain available for historical runs, but use the new script for the cross-model aligned evaluation.
+This is the **completed GPU zero-shot** protocol. The older commands in `src/quantization.py` remain available for historical runs, but use the new script for the shared-protocol Phi-3 evaluation.
 
 ## Data & prompt
 
-Shared seed-123 ranked manifest; first 2,000 balanced test reviews; SHA256 of joined ordered IDs: `116f2f537e39c9288575b8def25c16263d52a4ed87a5f8aa82463e667422bf16`. `src/phi3_aligned.py` copies Tony's user prompt from [commit 416cdea](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/commit/416cdeaeed5d6ac0e84bbf9e502a7424469e4415), uses model-specific GGUF chat template, temperature=0, 16 tokens, seed=123, context=4096, and the same first-answer-label parsing convention and invalid-as-incorrect scoring. Requires pandas, psutil, sklearn, scipy for analysis, and llama-cpp-python with CUDA GPU offload.
+Shared seed-123 ranked manifest; first 2,000 balanced test reviews; SHA256 of joined ordered IDs: `116f2f537e39c9288575b8def25c16263d52a4ed87a5f8aa82463e667422bf16`. `src/phi3_aligned.py` uses the shared evaluation prompt from [commit 416cdea](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/commit/416cdeaeed5d6ac0e84bbf9e502a7424469e4415), uses model-specific GGUF chat template, temperature=0, 16 tokens, seed=123, context=4096, and the same first-answer-label parsing convention and invalid-as-incorrect scoring. Requires pandas, psutil, sklearn, scipy for analysis, and llama-cpp-python with CUDA GPU offload.
 
 **Actually tested configuration:** Kaggle Python 3.13.16, CUDA 13.0, Tesla T4 x2, `llama-cpp-python==0.3.37` from the compatible prebuilt CUDA wheel. Verify `python -c "import llama_cpp; print(llama_cpp.llama_supports_gpu_offload())"` reports True. Model files from `bartowski/Phi-3-mini-4k-instruct-GGUF` (`Q4_K_M` and `Q8_0`); do not commit GGUF weights.
 
