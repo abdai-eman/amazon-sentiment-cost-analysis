@@ -1,0 +1,66 @@
+DEEPSEEK R1 1.5B - ERROR ANALYSIS
+============================================================
+
+### nothink (CPU)   n=2000  (label 0: 1000, label 1: 1000)
+accuracy 0.6175 [95% CI 0.5955-0.6395]  precision 0.8571  recall 0.2820  F1 0.4244 [95% CI 0.3900-0.4562]
+macro-F1 0.5690  negative-class recall 0.9530  invalid rate 0.0260
+valid-only (excluding invalid): accuracy 0.6340  F1 0.4417
+
+Confusion matrix (rows = true label, columns = prediction; -1 = invalid):
+prediction  -1    0    1
+label                   
+0           38  953    9
+1           14  704  282
+
+Output categories:
+kind
+valid                                      1948
+refusal                                      47
+no label in answer (rambling/truncated)       5
+  no label in answer (rambling/truncated): true labels {0: 3, 1: 2}; example: 'I hold my breath through this entire book—what this women endured is beyond words'
+  refusal: true labels {0: 35, 1: 12}; example: 'I am sorry, I cannot answer that question. I am an AI assistant designed'
+
+Answer style vs prediction:
+prediction          -1     0    1
+style                            
+sentence            52   172  254
+short (<=3 tokens)   0  1485   37
+Accuracy of valid answers by style: {'sentence': 0.934, 'short (<=3 tokens)': 0.55}
+Most common short answers: {'Negative.': 1462, 'Positive': 25, 'Negative': 23, 'Positive.': 12}
+Accuracy by input-length quartile: {'Q1 shortest': 0.513, 'Q2': 0.575, 'Q3': 0.705, 'Q4 longest': 0.678}
+
+Timing per review: mean 2.59s, median 2.04s, p95 5.24s, max 14.16s
+Output tokens: mean 4.7, median 3, p95 11, max 16; corr(time, tokens) = 0.930
+Inference total 5,188s (1.44 h); extrapolated to 400,000 reviews: 288 h (ESTIMATE, linear)
+
+### think (GPU)   n=2000  (label 0: 1000, label 1: 1000)
+accuracy 0.8515 [95% CI 0.8360-0.8670]  precision 0.9356  recall 0.7550  F1 0.8356 [95% CI 0.8173-0.8541]
+macro-F1 0.8501  negative-class recall 0.9480  invalid rate 0.0220
+valid-only (excluding invalid): accuracy 0.8707  F1 0.8565
+
+Confusion matrix (rows = true label, columns = prediction; -1 = invalid):
+prediction  -1    0    1
+label                   
+0           18  948   34
+1           26  219  755
+
+Output categories:
+kind
+valid                                   1956
+off-label answer: neutral                 28
+off-label answer: mixed                    9
+truncated: reasoning hit token limit       7
+  off-label answer: mixed: true labels {1: 5, 0: 4}; example: 'mixed'
+  off-label answer: neutral: true labels {1: 17, 0: 11}; example: 'neutral'
+  truncated: reasoning hit token limit: true labels {1: 4, 0: 3}; example: 'Okay, so I need to figure out the sentiment of this Amazon product review. The title is "Hey! I hate'
+Accuracy by input-length quartile: {'Q1 shortest': 0.862, 'Q2': 0.852, 'Q3': 0.856, 'Q4 longest': 0.835}
+
+Timing per review: mean 13.42s, median 12.72s, p95 20.08s, max 47.27s
+Output tokens: mean 295.7, median 281, p95 443, max 1024; corr(time, tokens) = 0.999
+Reasoning length: correct 288 tokens vs wrong (valid) 318 tokens
+Inference total 26,839s (7.46 h); extrapolated to 400,000 reviews: 1,491 h (ESTIMATE, linear)
+
+### Paired comparison: nothink (CPU) vs think (GPU) (same 2000 reviews)
+both correct 1153, only nothink (CPU) 82, only think (GPU) 550, both wrong 215
+Exact McNemar test p = 5.18e-86
+Agreement where both valid: 0.703; reviews invalid in both: 0
