@@ -1,0 +1,5 @@
+source,model,quantization,prompt_mode,device,n,accuracy,precision_binary,recall_binary,f1_binary,precision_macro,recall_macro,f1_macro,invalid_count,inference_wall_seconds,reviews_per_second,model_bytes,peak_host_memory,hardware,max_new_tokens
+eman-aligned,Phi-3 Mini,Q4_K_M,zero-shot,T4 GPU,2000,0.952,0.9798301486199575,0.923,0.9505664263645726,0.9535256603213209,0.952,0.9519595980219364,9,221.08854791699628,9.046149241302468,2393231360,2726.92578125 MiB,Tesla T4,16
+eman-aligned,Phi-3 Mini,Q8_0,zero-shot,T4 GPU,2000,0.951,0.9818376068376068,0.919,0.9493801652892562,0.9528548936443673,0.951,0.9509497725671088,8,227.53856817600013,8.78971866630104,4061221376,4319.328125 MiB,Tesla T4,16
+antony-main,DeepSeek R1 Distill Qwen 1.5B,n/a,no-thinking,CPU,2000,0.6175,0.8571,0.282,0.4244,n/a,n/a,0.5690,52,5188.35,0.3855,n/a,6154.4 MB,Intel CPU,16
+antony-main,DeepSeek R1 Distill Qwen 1.5B,n/a,thinking,RTX 3060 Ti GPU,2000,0.8515,0.9356,0.755,0.8356,n/a,n/a,0.8501,44,26839.33,0.0745,n/a,5078.7 MB,RTX 3060 Ti,1024

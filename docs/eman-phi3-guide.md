@@ -1,24 +1,28 @@
-# Phi-3 quantization benchmark
+# Phi-3: aligned final benchmark (December 7, 2026)
 
-Run from the repository root. Use the existing seed-123 ranked samples, not regenerated samples. The final benchmark uses the first 2,000 balanced test reviews; few-shot examples are the first two training pilot reviews.
+This is the **completed GPU zero-shot** protocol. The older commands in `src/quantization.py` remain available for historical runs, but use the new script for the cross-model aligned evaluation.
 
-## Environment
+## Data & prompt
 
-Install pandas, psutil, scikit-learn, huggingface_hub and matplotlib. CPU build: `CMAKE_ARGS="-DGGML_NATIVE=OFF" pip install --no-cache-dir --no-binary=llama-cpp-python llama-cpp-python==0.3.38`. For Colab Tesla T4 CUDA build: `CMAKE_ARGS="-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75" pip install --no-cache-dir llama-cpp-python==0.3.38`. Verify GPU offload with `python -c "import llama_cpp; print(llama_cpp.llama_supports_gpu_offload())"`.
+Shared seed-123 ranked manifest; first 2,000 balanced test reviews; SHA256 of joined ordered IDs: `116f2f537e39c9288575b8def25c16263d52a4ed87a5f8aa82463e667422bf16`. `src/phi3_aligned.py` copies Tony's user prompt from [commit 416cdea](https://github.com/abdai-eman/amazon-sentiment-cost-analysis/commit/416cdeaeed5d6ac0e84bbf9e502a7424469e4415), uses model-specific GGUF chat template, temperature=0, 16 tokens, seed=123, context=4096, and the same first-answer-label parsing convention and invalid-as-incorrect scoring. Requires pandas, psutil, sklearn, scipy for analysis, and llama-cpp-python with CUDA GPU offload.
 
-Download Phi-3-mini-4k-instruct-Q4_K_M.gguf and Phi-3-mini-4k-instruct-Q8_0.gguf from bartowski/Phi-3-mini-4k-instruct-GGUF into models/. Do not commit weights.
+**Actually tested configuration:** Kaggle Python 3.13.16, CUDA 13.0, Tesla T4 x2, `llama-cpp-python==0.3.37` from the compatible prebuilt CUDA wheel. Verify `python -c "import llama_cpp; print(llama_cpp.llama_supports_gpu_offload())"` reports True. Model files from `bartowski/Phi-3-mini-4k-instruct-GGUF` (`Q4_K_M` and `Q8_0`); do not commit GGUF weights.
 
-## Commands
+## Reproduce the inference
 
-```sh
-python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode zero --device cpu
-python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode zero --device gpu
-python src/quantization.py --q4 models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --q8 models/Phi-3-mini-4k-instruct-Q8_0.gguf --sizes 2000 --threads 4 --split test --mode few --device gpu
-python src/eman_plot_results.py
+```bash
+CUDA_VISIBLE_DEVICES=0 python src/phi3_aligned.py --model models/Phi-3-mini-4k-instruct-Q4_K_M.gguf --quant Q4_K_M --device gpu --limit 2000 --split test --output results/eman/aligned_gpu_q4.csv
+CUDA_VISIBLE_DEVICES=1 python src/phi3_aligned.py --model models/Phi-3-mini-4k-instruct-Q8_0.gguf --quant Q8_0 --device gpu --limit 2000 --split test --output results/eman/aligned_gpu_q8.csv
 ```
 
-Use --sizes 20 --split pilot for a zero-shot smoke test. CPU is the default; GPU outputs are separated under results/eman/gpu. The new device interface has not yet been runtime-tested; historical GPU results used the same inference code with n_gpu_layers=-1 set locally.
+Use distinct outputs, and for interrupted runs use `--resume` with exactly the same arguments. Refuses an existing non-resume output. These were run **concurrently**, one model per T4. The 20-review Q4 smoke test passed before full runs.
 
-For separate GPU memory profiling, run `nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu,power.draw --format=csv -lms 100 > gpu_monitor.csv` in another terminal during a 50-review GPU run, then stop monitoring. This measures device-wide memory, not process RSS.
+## Reconstruct published prediction data
 
-Invalid predictions (-1) count as incorrect; macro F1 averages the two target labels. Timing excludes model loading; CPU seconds sum across threads. RSS is sampled host process memory. Full-dataset runtime is extrapolated, not measured. See benchmark_summary.csv for completed runs.
+```bash
+python src/eman_aligned_analysis.py
+```
+
+The script restores all 4,000 output labels from `results/eman/aligned_predictions_compact.json` in the locked sample order and saves `results/eman/aligned_reconstructed_predictions.csv` and `aligned_disagreements_and_errors.csv`. It also independently recalculates accuracy and F1 and performs an exact paired McNemar test. The complete raw output and per-row timing CSVs are in `eman_final_aligned_results.zip`, retained outside Git because they were uploaded via chat. **Never conflate** those aligned runs with `benchmark_summary.csv` (legacy eight-token different-prompt runs).
+
+For findings, plots, inference assumptions and limitations, see [final report](eman-phi3-report.md). No changes have been made to teammates' work or `main`.
