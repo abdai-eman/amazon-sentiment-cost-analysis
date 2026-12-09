@@ -1,0 +1,5 @@
+quantization,true_label,pred_invalid,pred_negative,pred_positive,total
+Q4_K_M,0,2,981,17,1000
+Q4_K_M,1,7,70,923,1000
+Q8_0,0,1,983,16,1000
+Q8_0,1,7,74,919,1000
