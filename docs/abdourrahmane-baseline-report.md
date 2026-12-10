@@ -52,3 +52,62 @@ Figures: `figures/comparison_quality_vs_speed.png`, `figures/comparison_peak_ram
 - **Sample size.** The language models were evaluated on 2,000 reviews because of their cost. At this size, an accuracy value is precise to about ±1 percentage point (95% confidence interval). The 0.1-point difference between the two Phi-3 versions is therefore not meaningful, while the 2.5-point gap between Phi-3 and the baseline is larger than this margin. The baseline's result on the full test set (0.931 vs 0.927) supports that the sample is representative.
 - **Baseline training data.** The baseline was trained on a 300,000-review sample, not on all 3.6 million training reviews. More data could raise its accuracy slightly, which would only strengthen the conclusion.
 - **Seed.** The shared sample was created with seed 123 instead of the seed 42 written in the work plan. This does not affect the results, but the report should state the seed actually used.
+
+## How to reproduce (baseline and comparison)
+
+All commands are run from the project root on Windows (PowerShell). The cleaned data and the trained model are not stored in the repository; the commands below recreate them.
+
+**1. Environment** (Python 3.12 was used; 3.10 also works):
+
+```
+py -3.12 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**2. Raw data.** Downloads Amazon Polarity from Hugging Face into `data/raw/` (3,600,000 train and 400,000 test reviews, original order kept):
+
+```
+python src/download_raw.py
+```
+
+**3. Cleaning and shared sample.** Writes `data/processed/` and `data/samples/` (about 5–10 minutes):
+
+```
+python src/data_preparation.py
+```
+
+Check that `shared_test_ids_sha256` in `logs/data_preparation_stats.json` is `cc05d923b822b7461f0e051786e7ba98827ff6de3eb4bbc112868b7103bc81f9`. If it matches, the shared test sample is identical to the one used by all models.
+
+**4. Train the baseline.** Tunes C on a validation split, trains the final model and saves it to `models/baseline_logreg.joblib`; training information goes to `results/baseline_training.json` (about 2 minutes):
+
+```
+python src/baseline.py
+```
+
+**5. Benchmark the baseline.** Each command is run separately so that peak RAM is measured per run. Results are added to `results/baseline_summary.csv`, with per-review predictions in `results/baseline_<tag>_predictions.csv`:
+
+```
+python src/benchmark.py --input data/samples/shared_test_ranked.parquet --n 2000 --tag n2000
+python src/benchmark.py --input data/processed/test --tag full
+```
+
+**6. Score any predictions file** with the shared evaluation (invalid outputs count as incorrect):
+
+```
+python src/evaluation.py results/deepseek_final_nothink_cpu_n2000_predictions.csv
+```
+
+**7. Combined comparison.** Reads the baseline, DeepSeek and Phi-3 results and writes `results/comparison_table.csv` and the three `figures/comparison_*.png` graphs:
+
+```
+python src/compare_models.py
+```
+
+**8. Mock deployment.** Classifies a single review with the trained baseline:
+
+```
+python src/predict.py "Broke after two days, total waste of money."
+python src/predict.py --title "Love it" "Works perfectly and arrived early."
+```
