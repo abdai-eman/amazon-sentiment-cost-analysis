@@ -1,6 +1,6 @@
-model,hardware,n,accuracy,f1,invalid_rate,inference_wall_s,inference_cpu_s,reviews_per_s,peak_ram_mb,est_hours_400k
+model,hardware,n,accuracy,f1,invalid_rate,inference_wall_s,inference_cpu_s,reviews_per_s,peak_ram_mib,est_hours_400k
 Logistic regression,CPU (AMD laptop),2000,0.927,0.927,0.0,0.146,0.141,13707.2,290.5,0.0081
 DeepSeek R1 1.5B (nothink),CPU (Intel),2000,0.6175,0.4244,0.026,5188.35,38761.4,0.3855,6154.4,288.226
 DeepSeek R1 1.5B (think),NVIDIA GeForce RTX 3060 Ti,2000,0.8515,0.8356,0.022,26839.33,26347.58,0.0745,5078.7,1491.4243
-Phi-3 Mini 4-bit,Tesla T4,2000,0.952,0.9506,0.0045,221.0885,,9.0461,2726.9258,12.2827
-Phi-3 Mini 8-bit,Tesla T4,2000,0.951,0.9494,0.004,227.5386,,8.7897,4319.3281,12.641
+Phi-3 Mini 4-bit,Tesla T4,2000,0.952,0.9506,0.0045,221.0885,222.2218,9.0461,2726.9258,12.2827
+Phi-3 Mini 8-bit,Tesla T4,2000,0.951,0.9494,0.004,227.5386,228.7141,8.7897,4319.3281,12.641

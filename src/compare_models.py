@@ -4,6 +4,7 @@ compare_models.py - Merge all model results into one table and draw the graphs.
     python src/compare_models.py
 Outputs: results/comparison_table.csv and figures/comparison_*.png
 """
+import json
 from pathlib import Path
 
 import matplotlib
@@ -22,7 +23,7 @@ def from_baseline():
              "invalid_rate": r["invalid_rate"],
              "inference_wall_s": r["inference_wall_s"],
              "inference_cpu_s": r["inference_cpu_s"],
-             "reviews_per_s": r["reviews_per_s"], "peak_ram_mb": r["peak_ram_mb"]}]
+             "reviews_per_s": r["reviews_per_s"], "peak_ram_mib": r["peak_ram_mb"]}]
 
 
 def from_deepseek():
@@ -36,7 +37,7 @@ def from_deepseek():
                      "invalid_rate": r["invalid_rate"],
                      "inference_wall_s": r["inference_wall_s"],
                      "inference_cpu_s": r["inference_cpu_s"],
-                     "reviews_per_s": r["reviews_per_s"], "peak_ram_mb": r["peak_ram_mb"]})
+                     "reviews_per_s": r["reviews_per_s"], "peak_ram_mib": r["peak_ram_mb"]})
     return rows
 
 
@@ -44,14 +45,18 @@ def from_eman():
     df = pd.read_csv("results/eman/benchmark_summary_aligned.csv")
     rows = []
     for _, r in df.iterrows():
-        bits = "4-bit" if r["quantization"].startswith("Q4") else "8-bit"
+        q4 = r["quantization"].startswith("Q4")
+        bits = "4-bit" if q4 else "8-bit"
+        # process CPU time is stored in Eman's per-run JSON files, not in the CSV
+        with open(f"results/eman/aligned_gpu_{'q4' if q4 else 'q8'}.json") as f:
+            run = json.load(f)
         rows.append({"model": f"Phi-3 Mini {bits}", "hardware": r["hardware"],
                      "n": r["n"], "accuracy": r["accuracy"], "f1": r["f1_binary"],
                      "invalid_rate": r["invalid_count"] / r["n"],
                      "inference_wall_s": r["inference_wall_seconds"],
-                     "inference_cpu_s": None,           # not measured in her runs
+                     "inference_cpu_s": run["inference_cpu_seconds"],
                      "reviews_per_s": r["reviews_per_second"],
-                     "peak_ram_mb": float(str(r["peak_host_memory"]).split()[0])})
+                     "peak_ram_mib": float(str(r["peak_host_memory"]).split()[0])})
     return rows
 
 
@@ -82,8 +87,8 @@ def main():
 
     # Graph 2: peak RAM
     fig, ax = plt.subplots(figsize=(8, 4))
-    ax.barh(table["model"], table["peak_ram_mb"])
-    ax.set_xlabel("Peak RAM (MB)")
+    ax.barh(table["model"], table["peak_ram_mib"])
+    ax.set_xlabel("Peak host RAM (MiB)")
     ax.set_title("Peak memory during inference")
     fig.tight_layout()
     fig.savefig("figures/comparison_peak_ram.png", dpi=150)
