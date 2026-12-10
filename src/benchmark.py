@@ -7,6 +7,7 @@ Run each command separately, so peak RAM is measured per run.
 """
 import argparse
 import platform
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -19,8 +20,21 @@ from evaluation import compute_metrics
 
 
 def peak_ram_mb() -> float:
-    """Highest memory this process has used so far, in MB (Windows)."""
-    return psutil.Process().memory_info().peak_wset / 2**20
+    """Highest memory (RAM) this process has used so far, in MiB (2**20 bytes).
+
+    Works on Windows, Linux and macOS:
+    - Windows: psutil gives the peak working set directly (peak_wset, bytes).
+    - Linux/macOS: the standard 'resource' module gives ru_maxrss,
+      in kilobytes on Linux but in bytes on macOS.
+    """
+    mi = psutil.Process().memory_info()
+    if hasattr(mi, "peak_wset"):                      # Windows
+        return mi.peak_wset / 2**20
+    import resource                                   # Linux / macOS only
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    if sys.platform == "darwin":                      # macOS: bytes
+        return peak / 2**20
+    return peak / 2**10                               # Linux: kilobytes
 
 
 def main():
