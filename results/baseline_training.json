@@ -1,0 +1,7 @@
+{
+  "train_size": 300000,
+  "best_C": 4,
+  "validation_f1": 0.9283,
+  "train_wall_s": 47.64,
+  "train_cpu_s": 47.31
+}
