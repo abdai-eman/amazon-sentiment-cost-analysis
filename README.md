@@ -89,8 +89,8 @@ Logistic Regression is trained on the project dataset. The language models use p
 | Member | Technical responsibilities |
 |---|---|
 | Antony | Data acquisition, preprocessing, Dask scalability, DeepSeek inference and evaluation |
-| Abdourrahmane | TF-IDF, Logistic Regression training, hyperparameter optimization, shared evaluation, global cost analysis and mock deployment |
-| Eman | Phi-3 Mini, reusable inference implementation, quantization, CPU/GPU benchmarking, prompting, error analysis and reproducibility |
+| Abdourrahmane | TF-IDF, Logistic Regression training, hyperparameter optimization, shared evaluation, global cost analysis . |
+| Eman | Phi-3 Mini, reusable inference implementation, quantization, CPU/GPU benchmarking, prompting, error analysis and reproducibility and mock deployment|
 
 ---
 
